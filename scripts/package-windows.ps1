@@ -24,7 +24,9 @@ if ($LASTEXITCODE) { throw 'Qt deployment failed' }
 # A redistributable installer alone does not make a per-user/portable app runnable.
 $crtArch = if ($Arch -eq 'arm64') { 'arm64' } else { 'x64' }
 if (!$env:VCToolsRedistDir) { throw 'Run packaging in an MSVC developer environment (VCToolsRedistDir missing)' }
-$crt = Join-Path $env:VCToolsRedistDir "$crtArch/Microsoft.VC143.CRT"
+# The CRT folder name follows the toolset (VC143, VC145, ...).
+$crt = Get-ChildItem -Directory (Join-Path $env:VCToolsRedistDir $crtArch) -Filter 'Microsoft.VC*.CRT' | Sort-Object Name | Select-Object -Last 1 -ExpandProperty FullName
+if (!$crt) { throw "MSVC CRT redistributable folder missing under $env:VCToolsRedistDir$crtArch" }
 if (!(Test-Path "$crt/vcruntime140.dll")) { throw "MSVC redistributable DLLs missing: $crt" }
 Copy-Item "$crt/*.dll" $bin
 Copy-Item "$env:QT_ROOT_DIR/plugins/platforms/qoffscreen.dll" "$bin/platforms/"
