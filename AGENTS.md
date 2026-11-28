@@ -1,6 +1,6 @@
 # Workstation build routing
 
-The user requested that Aeris build and release work use the station at `/run/media/user/edat/VMs`. Do not enable or run GitHub Actions.
+The user requested that Aeris build and release work use the station at `/run/media/user/edat/VMs`. On 2026-11-28 the user authorized GitHub Actions for releases (`release.yml`); it has no Artix job, so build the pacman package locally.
 
 Use `scripts/build-station --target TARGET [buildlab run options] -- COMMAND ARG...` from this checkout. This submits the current repository, including uncommitted and nonignored untracked source files, through BuildLab. Do not supply `--ref` when current edits are required. Inside a BuildLab worker, execute build commands directly instead of calling the launcher again.
 

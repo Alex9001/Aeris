@@ -52,19 +52,19 @@ Bring an authenticator export to your desktop and keep the code you need within 
 
 ## Download
 
-**[Aeris v0.1.0](https://github.com/Alex9001/Aeris/releases/tag/v0.1.0)** provides locally built **Artix x86-64 native pacman**, **Linux x86-64 AppImage**, **Windows x64 installer/portable ZIP**, and **Intel macOS DMG** packages. The release includes [checksums](https://github.com/Alex9001/Aeris/releases/download/v0.1.0/SHA256SUMS), SPDX SBOMs, source archives, and local build records.
+**[Aeris v1.0.3](https://github.com/Alex9001/Aeris/releases/tag/v1.0.3)** provides **Artix/Arch x86-64 pacman**, **Linux x86-64 and ARM64 AppImage**, **Windows x64 and ARM64 installer/portable ZIP**, and **universal macOS DMG** packages, with [checksums](https://github.com/Alex9001/Aeris/releases/download/v1.0.3/SHA256SUMS), SPDX SBOMs and a source archive.
 
-**Artix Linux:** [download the native package](https://github.com/Alex9001/Aeris/releases/download/v0.1.0/aeris-0.1.0-3-x86_64.pkg.tar.zst), then install it:
+**Artix / Arch Linux:** [download the native package](https://github.com/Alex9001/Aeris/releases/download/v1.0.3/aeris-1.0.3-1-x86_64.pkg.tar.zst), then install it:
 
 ```sh
-sudo pacman -U ./aeris-0.1.0-3-x86_64.pkg.tar.zst
+sudo pacman -U ./aeris-1.0.3-1-x86_64.pkg.tar.zst
 ```
 
-Pacman installs any missing runtime libraries from standard Artix repositories. No compilation, build tools, AUR helper, or AppImage is required. Your existing KWallet can store Aeris credentials. This package targets an up-to-date Artix x86-64 installation; keep the system fully updated. It is a release download, not a package in Artix's official repositories.
+Pacman installs any missing runtime libraries from the standard repositories. No compilation, build tools, AUR helper, or AppImage is required. Your existing KWallet can store Aeris credentials. Keep the system fully updated. It is a release download, not a package in the official repositories.
 
-[Download the Linux AppImage →](https://github.com/Alex9001/Aeris/releases/download/v0.1.0/aeris_linux_amd64.AppImage)
+[Download the Linux AppImage →](https://github.com/Alex9001/Aeris/releases/download/v1.0.3/aeris_linux_amd64.AppImage) ([ARM64](https://github.com/Alex9001/Aeris/releases/download/v1.0.3/aeris_linux_arm64.AppImage))
 
-Make it executable with `chmod +x aeris_linux_amd64.AppImage`, then open it. If FUSE is unavailable, run `APPIMAGE_EXTRACT_AND_RUN=1 ./aeris_linux_amd64.AppImage`. The baseline is Ubuntu 24.04 or compatible newer Linux systems; a working system keyring is required. Windows users can download the [x64 installer](https://github.com/Alex9001/Aeris/releases/download/v0.1.0/aeris_windows_amd64-setup.exe) or [portable ZIP](https://github.com/Alex9001/Aeris/releases/download/v0.1.0/aeris_windows_amd64.zip) and launch `bin/aeris.exe` from the extracted ZIP. Intel Mac users can download the [DMG](https://github.com/Alex9001/Aeris/releases/download/v0.1.0/aeris_macos_x64.dmg) for macOS 13 or newer. These native packages passed tests, system-keychain checks and package verification; they have no publisher signature, and the Mac package is not notarized. ARM and universal macOS packages await native builds and verification.
+Make it executable with `chmod +x aeris_linux_amd64.AppImage`, then open it. If FUSE is unavailable, run `APPIMAGE_EXTRACT_AND_RUN=1 ./aeris_linux_amd64.AppImage`. The baseline is Ubuntu 24.04 or compatible newer Linux systems; a working system keyring is required. Windows users can download the [x64 installer](https://github.com/Alex9001/Aeris/releases/download/v1.0.3/aeris_windows_amd64-setup.exe) or [portable ZIP](https://github.com/Alex9001/Aeris/releases/download/v1.0.3/aeris_windows_amd64.zip) (also for [ARM64](https://github.com/Alex9001/Aeris/releases/download/v1.0.3/aeris_windows_arm64-setup.exe)) and launch `bin/aeris.exe` from the extracted ZIP. Mac users can download the [universal DMG](https://github.com/Alex9001/Aeris/releases/download/v1.0.3/aeris_macos_universal.dmg) for macOS 13 or newer. The Windows and Mac packages have no publisher signature, and the Mac package is not notarized.
 
 ## Quick start
 

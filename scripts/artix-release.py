@@ -8,7 +8,7 @@ import subprocess
 from pathlib import Path
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--work', default='build-artix/0.1.0')
+parser.add_argument('--work', default='build-artix/1.0.3')
 parser.add_argument('--audit', default='build-artix/audit')
 parser.add_argument('--output', default='release-assets')
 args = parser.parse_args()

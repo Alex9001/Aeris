@@ -1,35 +1,30 @@
 Aeris is a native, offline viewer for phone authenticator exports. Your phone remains the source of truth.
 
-## Available packages
+## Downloads
 
-**Artix x86-64 native pacman package**, built locally with standard Artix repository libraries. Download `aeris-0.1.0-3-x86_64.pkg.tar.zst` and install it:
+| Your system | Download |
+| --- | --- |
+| Windows x64 | `aeris_windows_amd64-setup.exe` (installer) · `aeris_windows_amd64.zip` (portable) |
+| Windows ARM64 | `aeris_windows_arm64-setup.exe` (installer) · `aeris_windows_arm64.zip` (portable) |
+| macOS 13 or newer (Intel and Apple silicon) | `aeris_macos_universal.dmg` |
+| Linux x86-64 · Ubuntu 24.04 or compatible newer systems | `aeris_linux_amd64.AppImage` |
+| Linux ARM64 · Ubuntu 24.04 or compatible newer systems | `aeris_linux_arm64.AppImage` |
+| Artix / Arch Linux x86-64 | `aeris-1.0.3-1-x86_64.pkg.tar.zst` |
 
-```sh
-sudo pacman -U ./aeris-0.1.0-3-x86_64.pkg.tar.zst
-```
+Windows and Mac packages have no publisher signature; the Mac app is not notarized.
 
-Pacman fetches any missing runtime dependencies from your standard Artix repositories. No compilation, compiler, CMake, Ninja, AUR helper, or AppImage is needed. Existing KWallet users can keep using KWallet. Use an up-to-date Artix x86-64 system; other distributions have not been verified for this native package. Package checks and dependency versions are in `build-provenance.artix.json`; its SBOM is `aeris_artix_x86_64.sbom.json`.
+## Changes since v0.1.0
 
-**Linux x86-64 AppImage**, built locally on Ubuntu 24.04 with bundled Qt X11 and Wayland integrations. Windows, macOS and ARM binaries are not included in this release; their native builds and package acceptance remain pending.
+- The Artix/Arch package no longer pins an exact `zxing-cpp` version, so system upgrades to zxing-cpp 3.2.0 are no longer blocked. It requires `zxing-cpp` at or above its build version; protobuf and Abseil remain pinned to their build versions.
+- Windows ARM64, Linux ARM64 and universal macOS packages.
 
-Download `aeris_linux_amd64.AppImage`, make it executable, then launch it:
+## Installation
 
-```sh
-chmod +x aeris_linux_amd64.AppImage
-./aeris_linux_amd64.AppImage
-```
-
-Without FUSE, use `APPIMAGE_EXTRACT_AND_RUN=1 ./aeris_linux_amd64.AppImage`. A working system keyring is required; the keyring daemon is supplied by your desktop.
-
-## Included
-
-- Imports from Aegis, Google Authenticator, Raivo, 2FAS, Ente, Bitwarden Authenticator, Proton Authenticator, andOTP and OTP-link text.
-- Offline service logos, nine themes, List/Compact/Cards layouts, persistent drag-and-drop account order, and ownership-aware clipboard clearing.
-- Encrypted local account storage protected by the system keyring.
-- Source archive, SPDX SBOM, dependency/license notices, source manifest, SHA-256 checksums, local build provenance and verification report.
+- **Windows:** run the installer, or extract the portable ZIP and open `bin/aeris.exe`.
+- **Mac:** open the DMG and drag Aeris to Applications.
+- **Linux AppImage:** `chmod +x aeris_linux_*.AppImage`, then launch it. Without FUSE, use `APPIMAGE_EXTRACT_AND_RUN=1`. A working system keyring is required.
+- **Artix / Arch:** `sudo pacman -U ./aeris-1.0.3-1-x86_64.pkg.tar.zst`. Pacman fetches runtime dependencies from the standard repositories. Keep the system fully updated.
 
 Every import replaces the whole Aeris collection after review. Source exports remain untouched. Use **Delete all…** before uninstalling if you want to remove saved accounts and credentials.
-
-This is an unsigned local build with no GitHub build attestation. Local tests, complexity checks and packaged smoke results are recorded in `VERIFICATION.md` and `build-provenance.local.json`. GitHub Actions remained disabled throughout the build and publication.
 
 Application code is MIT licensed. Bundled service artwork and the demo soundtrack retain their separate licenses; see the source archive's third-party notices.
