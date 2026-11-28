@@ -412,3 +412,23 @@ and local packaging changes above. The original v0.1.0 tag was not moved.
 after acceptance, including later release documentation. It is not byte-identical
 to the transient BuildLab archives whose hashes appear in build provenance.
 `native-source-manifest.json` records its files and hashes and the accepted runs.
+
+
+## Artix pacman package rebuild for ZXing 3.2.0 (2026-11-28 UTC)
+
+`aeris-0.1.0-2` required exactly `zxing-cpp=3.1.1`, which blocked system
+upgrades once Artix moved to ZXing 3.2.0. ZXing 3.1.1 and 3.2.0 both ship the
+SONAME `libZXing.so.4`, so the exact pin was stricter than the ABI requires.
+`aeris-0.1.0-3` now requires `zxing-cpp>=` its build version; protobuf and
+Abseil keep exact pins because their SONAMEs change with each release.
+
+The package was rebuilt from the unchanged, checksum-verified v0.1.0 source
+archive in an isolated Artix container using only `system`, `world` and
+`galaxy`, with Qt 6.12.1, ZXing 3.2.0, protobuf 36.1 and Abseil 20260817.0.
+All six CTest suites passed. Its dependencies are `zxing-cpp>=3.2.0`,
+`protobuf=36.1` and `abseil-cpp=20260817.0`. The clean-container install,
+desktop and KWallet acceptance checks recorded above for 0.1.0-2 were not
+repeated for this rebuild, and its SBOM and provenance files were not
+regenerated.
+
+SHA-256: `dcbdd56f7072ed4c0cedd887d4b037d96a313b05b5e9a618840398af30119090`

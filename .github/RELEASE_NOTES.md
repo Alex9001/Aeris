@@ -2,10 +2,10 @@ Aeris is a native, offline viewer for phone authenticator exports. Your phone re
 
 ## Available packages
 
-**Artix x86-64 native pacman package**, built locally with standard Artix repository libraries. Download `aeris-0.1.0-2-x86_64.pkg.tar.zst` and install it:
+**Artix x86-64 native pacman package**, built locally with standard Artix repository libraries. Download `aeris-0.1.0-3-x86_64.pkg.tar.zst` and install it:
 
 ```sh
-sudo pacman -U ./aeris-0.1.0-2-x86_64.pkg.tar.zst
+sudo pacman -U ./aeris-0.1.0-3-x86_64.pkg.tar.zst
 ```
 
 Pacman fetches any missing runtime dependencies from your standard Artix repositories. No compilation, compiler, CMake, Ninja, AUR helper, or AppImage is needed. Existing KWallet users can keep using KWallet. Use an up-to-date Artix x86-64 system; other distributions have not been verified for this native package. Package checks and dependency versions are in `build-provenance.artix.json`; its SBOM is `aeris_artix_x86_64.sbom.json`.
