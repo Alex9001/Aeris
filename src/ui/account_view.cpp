@@ -59,23 +59,36 @@ void AccountView::setAccountLayout(AccountLayout layout) {
     doItemsLayout();
 }
 void AccountView::updateGrid() {
+    if (updatingGrid_)
+        return;
     if (accountLayout() != AccountLayout::Cards) {
-        setGridSize({});
+        if (gridSize().isValid())
+            setGridSize({});
         return;
     }
-    const int width = qMax(1, viewport()->width());
+    const int reserve = verticalScrollBar()->isVisible() ? 0 : verticalScrollBar()->sizeHint().width();
+    const int width = qMax(1, viewport()->width() - reserve);
     const int columns = qMax(1, width / 270);
     // Leave a rounding pixel: QListView wraps an item that exactly meets the
     // viewport's right edge, otherwise a two-column grid can collapse to one.
     const int cellWidth = qMax(1, (width - 2) / columns);
-    delegate_->setCardWidth(cellWidth);
     QStyleOptionViewItem option;
     option.initFrom(this);
     const int height = delegate_->sizeHint(option, {}).height();
-    setGridSize({cellWidth, height});
+    const QSize target{cellWidth, height};
+    if (gridSize() == target)
+        return;
+    updatingGrid_ = true;
+    delegate_->setCardWidth(cellWidth);
+    setGridSize(target);
+    updatingGrid_ = false;
 }
 void AccountView::resizeEvent(QResizeEvent *event) {
     QListView::resizeEvent(event);
+    updateGrid();
+}
+void AccountView::updateGeometries() {
+    QListView::updateGeometries();
     updateGrid();
 }
 void AccountView::setReorderingEnabled(bool enabled) {

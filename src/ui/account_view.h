@@ -25,12 +25,14 @@ class AccountView final : public QListView {
     void focusOutEvent(QFocusEvent *event) override;
     void paintEvent(QPaintEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void updateGeometries() override;
     void mouseMoveEvent(QMouseEvent *event) override;
 
   private:
     AccountDelegate *delegate_;
     QVariantAnimation animation_;
     QPersistentModelIndex copied_;
+    bool updatingGrid_ = false;
     void updateGrid();
     QPersistentModelIndex pressed_;
     QPoint pressPosition_, dragPosition_;

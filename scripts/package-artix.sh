@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Build a native pacman package locally, without changing host packages.
+# PACMAN_DISTRO selects the isolated builder: artix (default) or arch.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 cd "$root"
@@ -10,26 +11,32 @@ out=$(realpath -ms "${3:-release-assets}")
 case "$out/" in "$root/"*) ;; *) echo 'Output must be inside the Aeris workspace' >&2; exit 2;; esac
 [[ "$source_sha" =~ ^[a-f0-9]{64}$ ]]
 printf '%s  %s\n' "$source_sha" "$source_archive" | sha256sum -c -
+distro=${PACMAN_DISTRO:-artix}
+case "$distro" in
+  artix) image=${ARTIX_IMAGE:-docker.io/artixlinux/artixlinux:base-devel}; repositories='system world galaxy';;
+  arch) image=${ARCH_IMAGE:-docker.io/library/archlinux:base-devel}; repositories='core extra';;
+  *) echo "Unsupported PACMAN_DISTRO: $distro" >&2; exit 2;;
+esac
 pkgrel=$(sed -n 's/^pkgrel=//p' packaging/aur/PKGBUILD.in)
 version=$(sed -n 's/^project(Aeris VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
-[[ $(uname -m) == x86_64 ]] || { echo 'Only Artix x86-64 has package acceptance coverage' >&2; exit 2; }
-work="$root/build-artix/$version"
+[[ $(uname -m) == x86_64 ]] || { echo "Only $distro x86-64 has package acceptance coverage" >&2; exit 2; }
+work="$root/build-$distro/$version"
 mkdir -p "$work" "$out"
 cp "$source_archive" "$work/aeris-v$version-source.tar.gz"
 sed -e "s/@VERSION@/$version/g" -e "s/@SHA256@/$source_sha/g" packaging/aur/PKGBUILD.in > "$work/PKGBUILD"
-image=${ARTIX_IMAGE:-docker.io/artixlinux/artixlinux:base-devel}
 podman pull "$image"
 podman image inspect "$image" > "$work/container-image.json"
 image_id=$(podman image inspect --format '{{.Id}}' "$image")
-# build-artix may be a symlink to station storage, so mount its real path.
-# Artix conmon lacks journald support, so use a file log driver.
+# build-$distro may be a symlink to station storage, so mount its real path.
+# The Artix host's conmon lacks journald support, so use a file log driver.
 podman run --rm --log-driver k8s-file --userns=keep-id --user 0 -v "$(realpath "$work"):/aeris-work" \
-  -e AERIS_UID="$(id -u)" -e AERIS_VERSION="$version" "$image_id" bash -euo pipefail -c '
+  -e AERIS_UID="$(id -u)" -e AERIS_VERSION="$version" -e AERIS_REPOSITORIES="$repositories" \
+  "$image_id" bash -euo pipefail -c '
     # Reject any image configured with nonstandard repositories.
-    repositories=$(pacman-conf --repo-list)
+    configured=$(pacman-conf --repo-list)
     while read -r repository; do
-      case "$repository" in system|world|galaxy) ;; *) echo "Unexpected repository: $repository" >&2; exit 2;; esac
-    done <<< "$repositories"
+      case " $AERIS_REPOSITORIES " in *" $repository "*) ;; *) echo "Unexpected repository: $repository" >&2; exit 2;; esac
+    done <<< "$configured"
     pacman -Syu --noconfirm --needed base-devel cmake ninja pkgconf qt6-base qtkeychain-qt6 \
       openssl libsodium libzip zxing-cpp protobuf abseil-cpp
     builder=$(getent passwd "$AERIS_UID" | cut -d: -f1) || true

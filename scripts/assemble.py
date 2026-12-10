@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import hashlib, json, os, re, subprocess, tarfile
+import datetime, hashlib, json, os, re, subprocess
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]; out=root/'release-assets'; out.mkdir(exist_ok=True)
 version=re.search(r'project\(Aeris VERSION ([0-9.]+)',(root/'CMakeLists.txt').read_text())[1]
@@ -15,7 +15,11 @@ subprocess.run(['git','archive','--format=tar.gz',f'--prefix=aeris-{version}/','
 digest=hashlib.sha256(source.read_bytes()).hexdigest()
 recipe=(root/'packaging/aur/PKGBUILD.in').read_text().replace('@VERSION@',version).replace('@SHA256@',digest)
 (out/'PKGBUILD').write_text(recipe)
-provenance={'application':'com.cyberfracture.aeris','version':version,'revision':os.environ.get('GITHUB_SHA','local'),'run':os.environ.get('GITHUB_SERVER_URL','')+'/'+os.environ.get('GITHUB_REPOSITORY','')+'/actions/runs/'+os.environ.get('GITHUB_RUN_ID',''),'publication':ref.startswith('refs/tags/'),'vcpkgBaseline':json.loads((root/'vcpkg.json').read_text())['builtin-baseline']}
+revision=os.environ.get('GITHUB_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+if os.environ.get('GITHUB_ACTIONS')=='true':
+    provenance={'application':'com.cyberfracture.aeris','version':version,'revision':revision,'run':os.environ.get('GITHUB_SERVER_URL','')+'/'+os.environ.get('GITHUB_REPOSITORY','')+'/actions/runs/'+os.environ.get('GITHUB_RUN_ID',''),'publication':ref.startswith('refs/tags/'),'vcpkgBaseline':json.loads((root/'vcpkg.json').read_text())['builtin-baseline']}
+else:
+    provenance={'application':'com.cyberfracture.aeris','version':version,'revision':revision,'builtLocally':True,'builder':'BuildLab','createdAtUtc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'publication':True,'vcpkgBaseline':json.loads((root/'vcpkg.json').read_text())['builtin-baseline'],'limitations':['Unsigned local BuildLab build; no GitHub Actions attestation','Windows ARM64 package was cross-compiled and PE/ARM64X-audited with NSIS install/uninstall checks on Windows x64 without ARM64 hardware execution','macOS universal DMG was built and tested natively on Apple Silicon (arm64 ctest and mounted Cocoa smoke test); the x86_64 slice was cross-compiled and Mach-O/rpath-audited without Intel hardware execution']}
 (out/'build-provenance.json').write_text(json.dumps(provenance,indent=2)+'\n')
 checksums=''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.name+'\n' for p in sorted(out.iterdir()) if p.is_file() and p.name!='SHA256SUMS')
 (out/'SHA256SUMS').write_text(checksums)

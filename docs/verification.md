@@ -432,3 +432,17 @@ repeated for this rebuild, and its SBOM and provenance files were not
 regenerated.
 
 SHA-256: `dcbdd56f7072ed4c0cedd887d4b037d96a313b05b5e9a618840398af30119090`
+
+
+## Local v1.0.4 BuildLab release verification (2026-12-10 UTC)
+
+Aeris 1.0.4 updates the dependency baseline to vcpkg `1b8684647ee9b939927db3af292056024fdf68f9` (`protobuf 7.36.2#1`, `abseil 20260107.1#4`, `nu-book-zxing-cpp 3.2.1`, `openssl 3.5.10`, `libsodium 1.0.22#1`, `libzip 1.11.4`, `zlib 1.4`, `bzip2 1.0.8#6`), QtKeychain `0.18.0` (`e86bc3cbb50b172be61ed857803a372412b6ad85`), and current rolling Artix/Arch packages (`protobuf=36.2`, `abseil-cpp=20260817.0`, `zxing-cpp>=3.2.1`, `qtkeychain-qt6 0.18.0`, `openssl 4.1.1`). All packages were built locally through BuildLab and local Artix container tooling without GitHub Actions.
+
+- **Linux amd64 AppImage** (`linkula-linux-x64`, run `20261210T051152Z-d9b031f8`): Ubuntu 24.04 / Qt 6.4.2 + vcpkg static deps. All 6 CTest suites passed, XCB/Wayland plugins verified, SPDX SBOM validated, and Xvfb/X11 packaged smoke test passed.
+- **Linux arm64 AppImage** (`linkula-linux-arm64` cross-build run `20261210T043250Z-4d9dfca4` + `linux-arm64-emulated` full-system AArch64 VM run `20261210T043656Z-6ebcdbe6`): All 6 native AArch64 test suites passed (`core` 25/25, `import`, `storage`, `ui` 88/88, `order` 19/19, `keyring_unavailable`), exposing and verifying the `AccountView` Cards-layout scrollbar width fix. Bundled XCB + Wayland plugins and SPDX SBOM passed checks, and the packaged AppImage passed native AArch64 Xorg (`DISPLAY=:0`) smoke launch.
+- **Windows amd64 ZIP + NSIS installer** (`windows-x64` VM, run `20261210T110241Z-b9503867`): MSVC 14.44 + Qt 6.10.2 + vcpkg dynamic deps. All 5 native CTest suites, `keychain_probe`, PE `0x8664` audit, SPDX SBOM validation, portable ZIP offscreen + native Windows GUI smoke tests, and NSIS silent install/GUI-smoke/uninstall checks passed.
+- **Windows arm64 ZIP + NSIS installer** (`windows-x64` VM, run `20261210T111733Z-37676fe5`): Cross-compiled with MSVC 14.44 ARM64 + LLVM clang ASM for OpenSSL + Qt 6.10.2 ARM64. Every staged PE verified `0xaa64` except MSVC's `vcruntime140_1.dll`, which verified as an ARM64X/CHPE hybrid PE via `dumpbin /headers /loadconfig`. SPDX SBOM validation and NSIS silent install/uninstall checks passed on Windows x64; ARM64 Windows hardware execution was not performed.
+- **macOS universal DMG** (`macos-external-arm64` Apple M4 Mac mini, run `20261210T115432Z-6ed8de4d`): Built both `arm64-osx-dynamic` and `x64-osx-dynamic` slices with Qt 6.10.2 universal. All 5 native Apple Silicon CTest suites passed (`keychain_probe` skipped over non-interactive SSH with exit 77), universal `lipo` merge + both `x86_64`/`arm64` Mach-O and `@rpath` bundle audits passed, deep strict ad-hoc `codesign` verified, SPDX SBOM validated, and mounted DMG passed both offscreen and native Cocoa GUI smoke launches. The `x86_64` slice was cross-compiled and Mach-O-audited without Intel Mac execution.
+- **Artix / Arch x86-64 pacman package** (`aeris-1.0.4-1-x86_64.pkg.tar.zst`): Built cleanly from the tagged `aeris-v1.0.4-source.tar.gz` archive in an isolated `docker.io/artixlinux/artixlinux:base-devel` container with all 6 CTest suites passing and verified in a clean container `pacman -U` install check.
+
+Packages remain unsigned / unnotarized without GitHub Actions attestations.

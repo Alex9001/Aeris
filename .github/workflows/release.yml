@@ -6,7 +6,7 @@ permissions:
 env:
   QT_VERSION: '6.10.2'
   SYFT_VERSION: v1.51.0
-  VCPKG_COMMIT: 434307da09bc05b2c86996dccc8b2351fc0d5d37
+  VCPKG_COMMIT: 1b8684647ee9b939927db3af292056024fdf68f9
 jobs:
   quality:
     uses: ./.github/workflows/ci.yml
